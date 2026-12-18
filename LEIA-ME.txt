@@ -1,0 +1,57 @@
+CONTAS DE NATAL — como pôr a app a funcionar
+==============================================
+
+Ficheiros: index.html, manifest.json, sw.js, icon-192.png, icon-512.png, icon-maskable.png
+(Têm de ficar todos juntos na mesma pasta.)
+
+A) CRIAR A BASE DE DADOS (Firebase) — ~10 min, só uma vez
+----------------------------------------------------------
+1. Entre em https://console.firebase.google.com com a sua conta Google.
+2. "Criar projeto" → nome "contas-natal" → pode desligar o Google Analytics → Criar.
+3. No menu, "Firestore Database" → "Criar base de dados"
+   → localização: europe-west (ex.: eur3 ou europe-southwest1) → "Iniciar em modo de produção".
+4. Separador "Regras": apague o que lá está, cole isto e carregue em "Publicar":
+
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /grupos/{grupo}/{doc=**} {
+         allow read, write: if true;
+       }
+     }
+   }
+
+5. Engrenagem ⚙ → "Definições do projeto" → em "As suas apps" carregue no ícone </> (Web)
+   → nome "contas-natal" → Registar. Aparece um bloco "const firebaseConfig = { ... }".
+6. Abra o index.html (no Bloco de Notas) e, no início, troque
+       const FIREBASE_CONFIG = null;
+   por
+       const FIREBASE_CONFIG = { ...o que copiou... };
+   (só a parte entre chavetas, com as chavetas). Guarde.
+
+Nota: com estas regras, quem tiver o link da app consegue ver e alterar as contas.
+Para despesas de Natal em família é suficiente — não ponha lá dados sensíveis.
+
+B) PÔR A APP ONLINE (GitHub Pages, grátis) — ~5 min
+-----------------------------------------------------
+1. Crie conta em https://github.com (se não tiver).
+2. "New repository" → nome "contas-natal" → Public → Create.
+3. "uploading an existing file" → arraste os 6 ficheiros → "Commit changes".
+4. Settings → Pages → Branch: "main", pasta "/ (root)" → Save.
+5. Ao fim de 1–2 minutos fica em:  https://O-SEU-UTILIZADOR.github.io/contas-natal/
+
+C) INSTALAR NOS TELEMÓVEIS
+--------------------------
+1. Envie o link a cada pessoa (WhatsApp).
+2. Abrir no Chrome → menu ⋮ → "Instalar app" (ou "Adicionar ao ecrã principal").
+3. Fica um ícone no telemóvel. Na primeira vez, escolher em "Eu sou:" quem é.
+
+D) NOTAS
+--------
+- Leitura de talões: é feita no próprio telemóvel. Na primeira vez descarrega ~10 MB
+  (precisa de rede); depois é mais rápido. Confirme SEMPRE o total com a foto.
+- Sem rede: a app abre e regista; sincroniza quando voltar a ter rede.
+- Contas novas no próximo ano: no index.html mude GRUPO = "natal-2026" para
+  "natal-2027", volte a carregar o ficheiro no GitHub. As antigas ficam guardadas.
+- Se alterar ficheiros, mude também CACHE='contas-natal-v1' para v2 no sw.js,
+  para os telemóveis apanharem a versão nova.

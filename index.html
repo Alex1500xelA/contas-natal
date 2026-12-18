@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12372a">
+<title>Contas de Natal</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+/* ===================== CONFIGURAÇÃO =====================
+   1) Cole aqui a configuração do seu projeto Firebase
+      (Consola Firebase → Definições do projeto → As suas apps → Web → firebaseConfig).
+   2) GRUPO: nome do "grupo" de contas. Mude para outro (ex.: "natal-2027")
+      quando quiser começar contas novas sem apagar as antigas.
+   Enquanto FIREBASE_CONFIG estiver a null, a app funciona só neste telemóvel. */
+const FIREBASE_CONFIG = null;
+/* Exemplo:
+const FIREBASE_CONFIG = {
+  apiKey: "AIza...",
+  authDomain: "contas-natal-xxxx.firebaseapp.com",
+  projectId: "contas-natal-xxxx",
+  storageBucket: "contas-natal-xxxx.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abc123"
+};
+*/
+const GRUPO = "natal-2026";
+/* ========================================================= */
+</script>
+<style>
+:root{--bg:#f4f7f5;--ink:#17201b;--mut:#5d6b63;--line:#dfe6e1;--pine:#12372a;--soft:#e8f0eb;--red:#c8102e;--gold:#e8b43a;--card:#fff;--ok:#1d7a4c}
+@media (prefers-color-scheme:dark){:root{--bg:#0b120f;--ink:#eef3ef;--mut:#9fb1a6;--line:#24332b;--soft:#15241d;--card:#121c17;--ok:#5fd39a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:26px;margin:0 0 12px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600;cursor:pointer}
+input,select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.small{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);padding:8px 0}
+section{padding:24px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+
+header{background:var(--pine);color:#fff;padding:20px 0 24px}
+header h1{font-size:36px}
+.kp{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
+.kp b{display:block;font-family:"Young Serif",Georgia,serif;font-size:28px;font-weight:400}
+.kp span{color:#bfd6c9;font-size:13px}
+.scan{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;min-height:56px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.scan input{position:absolute;width:1px;height:1px;opacity:0}
+#scanStatus{color:#d6e6dc;font-size:14px;margin-top:8px;min-height:1.3em}
+.me{color:#bfd6c9;font-size:14px;margin-top:6px}
+.me select{display:inline-block;width:auto;min-height:36px;padding:0 8px;background:transparent;color:#fff;border-color:#3b5e4f}
+.me option{color:#000}
+
+.t{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+.t .w{font-size:17px}.t .a{color:var(--red);font-weight:700;margin:0 6px}
+.t .v{font-family:"Young Serif",Georgia,serif;font-size:22px;color:var(--red);white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+form.add{display:grid;gap:12px}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:15px}
+.chip input{width:18px;height:18px;min-height:0;accent-color:var(--red)}
+#preview{max-width:100%;max-height:220px;border-radius:10px;display:none}
+
+.e{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.e .d{font-weight:600}.e .m{font-size:13px;color:var(--mut)}.e .v{font-weight:700;font-variant-numeric:tabular-nums}
+.ic{min-height:40px;min-width:40px;padding:0 8px;border:0;background:transparent;color:var(--mut)}
+
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.p .n{font-weight:700}.p .q{font-size:13px;color:var(--mut)}
+.bal{font-weight:700;font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:var(--red)}
+.bar{grid-column:1/-1;position:relative;height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+.bar s{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--mut);opacity:.5}
+.addp{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;margin-top:14px}
+#mode{margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Contas de Natal</h1>
+    <div class="me">Eu sou: <select id="meSel" aria-label="Quem sou eu"></select></div>
+    <div class="kp">
+      <div><b id="kTotal">0,00 €</b><span>gasto no total</span></div>
+      <div><b id="kPeople">0</b><span>pessoas</span></div>
+      <div><b id="kCount">0</b><span>despesas</span></div>
+    </div>
+    <label class="scan">📷 Digitalizar talão<input type="file" id="scanFile" accept="image/*"></label>
+    <div id="scanStatus"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Quem paga a quem</h2>
+    <div class="card" id="tx"><div class="empty">A carregar…</div></div>
+    <div class="row"><button id="shareBtn">Partilhar resumo</button><span class="small" id="shareMsg"></span></div>
+  </section>
+
+  <section>
+    <h2 id="formTitle">Nova despesa</h2>
+    <form class="add card" id="addForm">
+      <img id="preview" alt="Talão digitalizado">
+      <div class="f"><label for="fDesc">O que foi</label><input id="fDesc" placeholder="Ex.: bacalhau, bolo-rei, prendas"></div>
+      <div class="two">
+        <div class="f"><label for="fVal">Valor (€)</label><input id="fVal" inputmode="decimal" placeholder="0,00"></div>
+        <div class="f"><label for="fPaid">Quem pagou</label><select id="fPaid"></select></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="fLoja">Loja</label><input id="fLoja"></div>
+        <div class="f"><label for="fData">Data</label><input id="fData" type="date"></div>
+      </div>
+      <div class="f"><label>Dividir por</label><div class="chips" id="fSplit"></div>
+        <div class="small" style="margin-top:4px">Desmarque quem não entra nesta despesa.</div></div>
+      <div class="small" id="formMsg" style="color:var(--red)"></div>
+      <div class="row" style="margin-top:0"><button class="pri" type="submit" id="saveBtn">Guardar despesa</button><button type="button" id="cancelEdit" hidden>Cancelar</button></div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Despesas</h2>
+    <div class="card" id="expList"><div class="empty">Ainda não há despesas.</div></div>
+  </section>
+
+  <section>
+    <h2>Pessoas e saldos</h2>
+    <p class="small" style="margin-top:-4px">Verde: tem a receber. Vermelho: tem a pagar. “Quotas” serve para famílias (ex.: casal com 2 filhos = 4).</p>
+    <div class="card"><div id="pp"></div>
+      <form class="addp" id="addPerson">
+        <input id="pName" placeholder="Nome" aria-label="Nome">
+        <input id="pQuota" type="number" min="0.5" step="0.5" value="1" aria-label="Quotas">
+        <button type="submit">Adicionar</button>
+      </form>
+    </div>
+    <div class="row" id="mode"><span class="small" id="modeMsg"></span></div>
+    <div class="row"><button id="resetBtn">Apagar todas as despesas</button><button class="pri" id="resetYes" hidden>Sim, apagar tudo</button><button id="resetNo" hidden>Cancelar</button></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=c=>(c/100).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const toCents=v=>{v=String(v).replace(/\s|€/g,'');if(v.includes(',')&&v.includes('.'))v=v.replace(/\./g,'');v=v.replace(',','.');const n=parseFloat(v);return isFinite(n)?Math.round(n*100):NaN};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let people={},expenses={},editing=null,fs=null;
+
+/* ---------- armazenamento ---------- */
+const LKEY='contas-natal-local-'+GRUPO;
+function saveLocal(){ls.set(LKEY,{people,expenses})}
+async function put(col,id,obj){
+  if(fs)return fs.collection('grupos').doc(GRUPO).collection(col).doc(id).set(obj);
+  (col==='pessoas'?people:expenses)[id]=obj;saveLocal();render();
+}
+async function del(col,id){
+  if(fs)return fs.collection('grupos').doc(GRUPO).collection(col).doc(id).delete();
+  delete (col==='pessoas'?people:expenses)[id];saveLocal();render();
+}
+
+/* ---------- contas ---------- */
+function compute(){
+  const ids=Object.keys(people),paid={},owed={};ids.forEach(i=>{paid[i]=0;owed[i]=0});
+  let total=0;
+  for(const e of Object.values(expenses)){
+    total+=e.valor;if(paid[e.paidBy]!==undefined)paid[e.paidBy]+=e.valor;
+    let part=(e.split&&e.split.length?e.split:ids).filter(i=>people[i]);if(!part.length)part=ids;
+    const w=part.map(i=>+people[i].quotas||1),W=w.reduce((a,b)=>a+b,0);if(!W)continue;
+    const sh=w.map(x=>Math.floor(e.valor*x/W));let rest=e.valor-sh.reduce((a,b)=>a+b,0);
+    for(let k=0;rest>0;k=(k+1)%sh.length,rest--)sh[k]++;
+    part.forEach((i,k)=>owed[i]+=sh[k]);
+  }
+  const bal={};ids.forEach(i=>bal[i]=paid[i]-owed[i]);
+  const cr=ids.filter(i=>bal[i]>0).map(i=>({i,v:bal[i]})),dr=ids.filter(i=>bal[i]<0).map(i=>({i,v:-bal[i]})),tx=[];
+  while(cr.length&&dr.length){cr.sort((a,b)=>b.v-a.v);dr.sort((a,b)=>b.v-a.v);const c=cr[0],d=dr[0],m=Math.min(c.v,d.v);if(m>0)tx.push({from:d.i,to:c.i,v:m});c.v-=m;d.v-=m;if(c.v<=0)cr.shift();if(d.v<=0)dr.shift()}
+  return {paid,owed,bal,tx,total};
+}
+
+/* ---------- ecrã ---------- */
+const nm=i=>people[i]?people[i].nome:'(removido)';
+const sorted=()=>Object.entries(people).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt'));
+let splitAll=true,knownIds=[];
+function render(){
+  const r=compute(),ps=sorted(),me=ls.get('eu-'+GRUPO,'');
+  $('kTotal').textContent=eur(r.total);$('kPeople').textContent=ps.length;$('kCount').textContent=Object.keys(expenses).length;
+  $('tx').innerHTML=!ps.length?'<div class="empty">Comece por adicionar as pessoas, lá em baixo.</div>'
+    :!r.tx.length?'<div class="empty">'+(r.total?'Está tudo certo — ninguém deve nada.':'Ainda não há despesas.')+'</div>'
+    :r.tx.map(t=>`<div class="t"><div class="w"><b>${esc(nm(t.from))}</b><span class="a">→</span><b>${esc(nm(t.to))}</b></div><div class="v">${eur(t.v)}</div></div>`).join('');
+
+  $('meSel').innerHTML='<option value="">—</option>'+ps.map(([i,p])=>`<option value="${esc(i)}">${esc(p.nome)}</option>`).join('');
+  $('meSel').value=people[me]?me:'';
+
+  const sel=$('fPaid'),cur=sel.value;
+  sel.innerHTML='<option value="">Escolher…</option>'+ps.map(([i,p])=>`<option value="${esc(i)}">${esc(p.nome)}</option>`).join('');
+  sel.value=people[cur]?cur:(!editing&&people[me]?me:'');
+
+  const chosen=new Set([...document.querySelectorAll('#fSplit input:checked')].map(x=>x.value));
+  $('fSplit').innerHTML=ps.length?ps.map(([i,p])=>`<label class="chip"><input type="checkbox" value="${esc(i)}" ${splitAll||chosen.has(i)||!knownIds.includes(i)?'checked':''}>${esc(p.nome)}</label>`).join(''):'<span class="small">Adicione pessoas primeiro.</span>';
+  knownIds=ps.map(p=>p[0]);splitAll=false;
+
+  const ex=Object.entries(expenses).sort((a,b)=>(b[1].data||'').localeCompare(a[1].data||'')||(b[1].criado||0)-(a[1].criado||0));
+  $('expList').innerHTML=ex.length?ex.map(([i,e])=>{
+    const sp=e.split&&e.split.length&&e.split.length<ps.length?' · só '+e.split.map(nm).map(esc).join(', '):'';
+    const dt=e.data?e.data.split('-').reverse().join('/'):'';
+    return `<div class="e"><div><div class="d">${esc(e.desc||'Despesa')}</div><div class="m">${esc(nm(e.paidBy))} pagou${e.loja?' · '+esc(e.loja):''}${dt?' · '+dt:''}${sp}</div></div><div class="v">${eur(e.valor)}</div><div><button class="ic" data-ed="${esc(i)}" aria-label="Editar">✎</button><button class="ic" data-del="${esc(i)}" aria-label="Apagar">✕</button></div></div>`}).join('')
+    :'<div class="empty">Ainda não há despesas. Digitalize um talão ou preencha o formulário.</div>';
+
+  const max=Math.max(1,...ps.map(([i])=>Math.abs(r.bal[i])));
+  $('pp').innerHTML=ps.map(([i,p])=>{const b=r.bal[i],w=Math.abs(b)/max*50;
+    const st=b>=0?`left:50%;width:${w}%;background:var(--ok)`:`right:50%;width:${w}%;background:var(--red)`;
+    return `<div class="p"><div><div class="n">${esc(p.nome)}</div><div class="q">${+p.quotas||1} quota(s) · pagou ${eur(r.paid[i])} · cabe ${eur(r.owed[i])}</div></div><span class="bal ${b>0?'pos':b<0?'neg':''}">${b>0?'+':''}${eur(b)}</span><button class="ic" data-delp="${esc(i)}" aria-label="Remover">✕</button><div class="bar"><i style="${st}"></i><s></s></div></div>`}).join('')||'<div class="empty">Ainda sem pessoas.</div>';
+}
+
+/* ---------- ações ---------- */
+$('fData').value=today();
+$('meSel').addEventListener('change',e=>{ls.set('eu-'+GRUPO,e.target.value);render()});
+$('addPerson').addEventListener('submit',async e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;
+  await put('pessoas',uid(),{nome:n,quotas:Math.max(0.5,parseFloat($('pQuota').value)||1)});$('pName').value='';$('pQuota').value='1'});
+$('pp').addEventListener('click',async e=>{const id=e.target.closest('[data-delp]')?.dataset.delp;if(!id)return;
+  if(Object.values(expenses).some(x=>x.paidBy===id)){$('modeMsg').textContent=nm(id)+' tem despesas pagas — apague-as primeiro.';return}
+  await del('pessoas',id)});
+function resetForm(){editing=null;$('addForm').reset();$('fData').value=today();$('preview').style.display='none';$('formMsg').textContent='';
+  splitAll=true;$('formTitle').textContent='Nova despesa';$('saveBtn').textContent='Guardar despesa';$('cancelEdit').hidden=true;render()}
+$('cancelEdit').addEventListener('click',resetForm);
+$('addForm').addEventListener('submit',async e=>{e.preventDefault();
+  const v=toCents($('fVal').value),msg=$('formMsg');
+  if(!(v>0)){msg.textContent='Indique um valor válido.';$('fVal').focus();return}
+  if(!$('fPaid').value){msg.textContent='Escolha quem pagou.';$('fPaid').focus();return}
+  const all=Object.keys(people),ch=[...document.querySelectorAll('#fSplit input:checked')].map(x=>x.value);
+  if(!ch.length){msg.textContent='Escolha pelo menos uma pessoa para dividir.';return}
+  const id=editing||uid();$('saveBtn').disabled=true;
+  try{await put('despesas',id,{desc:$('fDesc').value.trim(),valor:v,paidBy:$('fPaid').value,loja:$('fLoja').value.trim(),data:$('fData').value||'',split:ch.length===all.length?[]:ch,criado:expenses[id]?.criado||Date.now()});resetForm()}
+  catch(err){msg.textContent='Não foi possível guardar: '+(err.message||err)}
+  finally{$('saveBtn').disabled=false}});
+$('expList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){await del('despesas',b.dataset.del);return}
+  const x=expenses[b.dataset.ed];if(!x)return;editing=b.dataset.ed;
+  $('fDesc').value=x.desc||'';$('fVal').value=(x.valor/100).toFixed(2).replace('.',',');$('fPaid').value=x.paidBy;$('fLoja').value=x.loja||'';$('fData').value=x.data||'';
+  const s=new Set(x.split&&x.split.length?x.split:Object.keys(people));document.querySelectorAll('#fSplit input').forEach(c=>c.checked=s.has(c.value));
+  $('formTitle').textContent='Editar despesa';$('saveBtn').textContent='Guardar alterações';$('cancelEdit').hidden=false;$('formTitle').scrollIntoView({behavior:'smooth'})});
+$('resetBtn').addEventListener('click',()=>{$('resetBtn').hidden=true;$('resetYes').hidden=$('resetNo').hidden=false});
+$('resetNo').addEventListener('click',()=>{$('resetBtn').hidden=false;$('resetYes').hidden=$('resetNo').hidden=true});
+$('resetYes').addEventListener('click',async()=>{for(const id of Object.keys(expenses))await del('despesas',id);$('resetNo').click()});
+$('shareBtn').addEventListener('click',async()=>{
+  const r=compute();let t='🎄 Contas de Natal\nTotal: '+eur(r.total)+'\n\n';
+  t+=r.tx.length?r.tx.map(x=>`${nm(x.from)} paga ${eur(x.v)} a ${nm(x.to)}`).join('\n'):'Está tudo certo.';
+  t+='\n\nDetalhe:\n'+sorted().map(([i,p])=>`${p.nome}: pagou ${eur(r.paid[i])}, cabe ${eur(r.owed[i])}`).join('\n');
+  try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);$('shareMsg').textContent='Copiado — cole no WhatsApp.'}
+  catch(err){if(err.name!=='AbortError')$('shareMsg').textContent='Não foi possível partilhar.'}});
+
+/* ---------- leitura de talões (OCR no telemóvel) ---------- */
+function prep(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(2.5,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+    for(let i=0;i<p.length;i+=4){let g=.3*p[i]+.59*p[i+1]+.11*p[i+2];g=g>165?255:g<90?0:(g-90)*3.4;p[i]=p[i+1]=p[i+2]=g}
+    x.putImageData(d,0,0);URL.revokeObjectURL(u);res(c)};img.onerror=rej;img.src=u})}
+function parseReceipt(text){
+  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const nums=l=>(l.match(/\d{1,3}(?:[.\s]\d{3})*[,.]\s?\d{2}(?!\d)|\d+[,.]\s?\d{2}(?!\d)/g)||[]).map(s=>{s=s.replace(/\s/g,'');if(/[.,]\d{3}[.,]/.test(s)||(s.includes('.')&&s.includes(',')))s=s.replace(/[.](?=\d{3})/g,'');return parseFloat(s.replace(',','.'))}).filter(n=>n>0&&n<10000);
+  const kw=/total|a\s*pagar|montante/i,bad=/sub\s*-?\s*total|iva|base|incid|desconto|poupa|troco|pontos|saldo|cart[aã]o\s*cont/i;
+  let cand=[];
+  lines.forEach((l,k)=>{if(kw.test(l)&&!bad.test(l)){let n=nums(l);if(!n.length&&lines[k+1])n=nums(lines[k+1]);cand.push(...n)}});
+  let total=cand.length?Math.max(...cand):null;
+  if(total==null){const all=lines.flatMap(nums);total=all.length?Math.max(...all):null}
+  let data='';const m=text.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/)||text.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/);
+  if(m){let y,mo,d;if(m[1].length===4){[y,mo,d]=[m[1],m[2],m[3]]}else{[d,mo,y]=[m[1],m[2],m[3]];if(y.length===2)y='20'+y}
+    if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31)data=`${y}-${mo}-${d}`}
+  const loja=(lines.find(l=>/[a-zà-ú]{3,}/i.test(l)&&!/fatura|factura|contribuinte|nif|tel|rua|av\.|www|original/i.test(l))||'').replace(/[^\p{L}\p{N}&.,' -]/gu,'').trim().slice(0,40);
+  return {total,data,loja};
+}
+window.__parseReceipt=parseReceipt;
+let worker=null;
+function loadTesseract(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';s.onload=res;s.onerror=()=>rej(new Error('sem rede'));document.head.appendChild(s)})}
+$('scanFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('scanStatus');
+  resetForm();$('preview').src=URL.createObjectURL(f);$('preview').style.display='block';
+  try{
+    st.textContent='A preparar a leitura… (a primeira vez demora um pouco)';
+    await loadTesseract();
+    if(!worker)worker=await Tesseract.createWorker('por',1,{logger:m=>{if(m.status==='recognizing text')st.textContent='A ler o talão… '+Math.round(m.progress*100)+'%'}});
+    const c=await prep(f);const {data:{text}}=await worker.recognize(c);
+    const r=parseReceipt(text);
+    if(r.loja)$('fLoja').value=r.loja;if(r.data)$('fData').value=r.data;
+    if(r.total){$('fVal').value=r.total.toFixed(2).replace('.',',');st.textContent='Total lido: '+eur(Math.round(r.total*100))+' — confirme com a foto antes de guardar.'}
+    else st.textContent='Não encontrei o total. Escreva o valor à mão.';
+  }catch(err){st.textContent='Não foi possível ler o talão ('+(err.message||'erro')+'). Escreva o valor à mão.'}
+  $('formTitle').scrollIntoView({behavior:'smooth'});$('fDesc').focus({preventScroll:true});
+});
+
+/* ---------- arranque ---------- */
+if(FIREBASE_CONFIG&&window.firebase){
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);fs=firebase.firestore();
+    fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    const g=fs.collection('grupos').doc(GRUPO),err=e=>{$('modeMsg').textContent='Erro de ligação: '+e.message};
+    g.collection('pessoas').onSnapshot(s=>{people={};s.forEach(d=>people[d.id]=d.data());render()},err);
+    g.collection('despesas').onSnapshot(s=>{expenses={};s.forEach(d=>expenses[d.id]=d.data());render()},err);
+    $('modeMsg').textContent='Contas partilhadas (grupo “'+GRUPO+'”). Funciona sem rede e sincroniza depois.';
+  }catch(e){fs=null;$('modeMsg').textContent='Erro na configuração do Firebase: '+e.message}
+}
+if(!fs){const d=ls.get(LKEY,{});people=d.people||{};expenses=d.expenses||{};
+  if(!$('modeMsg').textContent)$('modeMsg').textContent=FIREBASE_CONFIG?'Sem ligação ao Firebase — os dados ficam só neste telemóvel.':'Modo de teste: os dados ficam só neste telemóvel (falta configurar o Firebase).'}
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
